@@ -35,6 +35,7 @@ input.ok{border-color:var(--ok)}input.no{border-color:var(--no)}
 <nav>
 <button id="tStudy" class="on">ท่องจำ</button>
 <button id="tQuiz">ทำข้อสอบ 10 ข้อ</button>
+<button id="tAll">ฝึกทุกข้อ (24)</button>
 </nav>
 
 <section id="study">
@@ -44,7 +45,7 @@ input.ok{border-color:var(--ok)}input.no{border-color:var(--no)}
 </section>
 
 <section id="quiz" class="hide">
-<p class="mut">สุ่ม 10 คำจาก 24 คำ พิมพ์ช่อง Past และ Past participle ถ้ามีหลายแบบ พิมพ์แบบใดแบบหนึ่งก็ถูก</p>
+<p class="mut">พิมพ์ช่อง Past และ Past participle ถ้ามีหลายแบบ พิมพ์แบบใดแบบหนึ่งก็ถูก</p>
 <div class="card"><table id="qt"></table></div>
 <div class="row">
 <button class="pri" id="check">ตรวจคำตอบ</button>
@@ -55,7 +56,7 @@ input.ok{border-color:var(--ok)}input.no{border-color:var(--no)}
 </main>
 <script>
 var V=[["Be","was/were","been"],["Become","became","become"],["Buy","bought","bought"],["Catch","caught","caught"],["Come","came","come"],["Do","did","done"],["Drink","drank","drunk"],["Eat","ate","eaten"],["Find","found","found"],["Forget","forgot","forgotten"],["Give","gave","given"],["Go","went","gone"],["Have","had","had"],["Know","knew","known"],["Leave","left","left"],["Make","made","made"],["Pay","paid","paid"],["Take","took","taken"],["Run","ran","run"],["Say","said","said"],["See","saw","seen"],["Sleep","slept","slept"],["Speak","spoke","spoken"],["Write","wrote","written"]];
-var hidden=false,cur=[];
+var hidden=false,cur=[],N=10;
 function $(i){return document.getElementById(i)}
 function drawList(){
   var h="<tr><th>#</th><th>Base form</th><th>Past form</th><th>Past participle</th></tr>";
@@ -75,7 +76,7 @@ $("hideBtn").onclick=function(){
   drawList();
 };
 function newQuiz(){
-  cur=V.slice().sort(function(){return Math.random()-.5}).slice(0,10);
+  cur=V.slice().sort(function(){return Math.random()-.5}).slice(0,N);
   var h="<tr><th>No.</th><th>Base form</th><th>Past form</th><th>Past participle</th></tr>";
   cur.forEach(function(v,i){
     h+="<tr><td>"+(i+1)+"</td><td><b>"+v[0]+"</b></td>"+
@@ -107,8 +108,9 @@ function tab(q){
   $("tStudy").className=q?"":"on";
   $("tQuiz").className=q?"on":"";
 }
-$("tStudy").onclick=function(){tab(false)};
-$("tQuiz").onclick=function(){tab(true)};
+$("tStudy").onclick=function(){tab(false);$("tAll").className=""};
+$("tQuiz").onclick=function(){N=10;newQuiz();tab(true);$("tAll").className=""};
+$("tAll").onclick=function(){N=V.length;newQuiz();tab(true);$("tQuiz").className="";$("tAll").className="on"};
 drawList();newQuiz();
 </script>
 </body>
