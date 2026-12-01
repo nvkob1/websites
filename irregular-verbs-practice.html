@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ฝึกกริยา 3 ช่อง</title>
+<style>
+:root{--bg:#f7f7f5;--card:#fff;--tx:#1d1d1b;--mut:#6b6b66;--bd:#dcdcd6;--ac:#2f6fed;--ok:#1a8f4c;--no:#d1342f;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171717;--card:#222;--tx:#eee;--mut:#9a9a94;--bd:#3a3a38;--ac:#6c9bff;--ok:#4cc380;--no:#ff7a74}}
+:root[data-theme="dark"]{--bg:#171717;--card:#222;--tx:#eee;--mut:#9a9a94;--bd:#3a3a38;--ac:#6c9bff;--ok:#4cc380;--no:#ff7a74}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,"Noto Sans Thai",sans-serif}
+main{max-width:720px;margin:0 auto;padding:16px}
+h1{font-size:1.4rem;margin:8px 0 12px}
+nav{display:flex;gap:8px;margin-bottom:14px}
+button{font:inherit;border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:8px 14px;border-radius:10px;cursor:pointer}
+button.on,button.pri{background:var(--ac);border-color:var(--ac);color:#fff}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{padding:8px;text-align:left;border-bottom:1px solid var(--bd)}
+th{color:var(--mut);font-weight:600;font-size:.9rem}
+input{width:100%;box-sizing:border-box;font:inherit;padding:8px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx)}
+input.ok{border-color:var(--ok)}input.no{border-color:var(--no)}
+.ans{color:var(--no);font-size:.85rem}
+.score{font-size:1.2rem;font-weight:700;margin:12px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.hide{display:none}
+.mut{color:var(--mut);font-size:.9rem}
+</style>
+</head>
+<body>
+<main>
+<h1>ฝึกกริยา 3 ช่อง ✍️</h1>
+<nav>
+<button id="tStudy" class="on">ท่องจำ</button>
+<button id="tQuiz">ทำข้อสอบ 10 ข้อ</button>
+</nav>
+
+<section id="study">
+<p class="mut">กดปุ่ม “ซ่อนคำตอบ” แล้วลองนึกก่อนกดดูทีละคำ</p>
+<div class="row" style="margin:0 0 10px"><button id="hideBtn">ซ่อนคำตอบ</button></div>
+<div class="card"><table id="list"></table></div>
+</section>
+
+<section id="quiz" class="hide">
+<p class="mut">สุ่ม 10 คำจาก 24 คำ พิมพ์ช่อง Past และ Past participle ถ้ามีหลายแบบ พิมพ์แบบใดแบบหนึ่งก็ถูก</p>
+<div class="card"><table id="qt"></table></div>
+<div class="row">
+<button class="pri" id="check">ตรวจคำตอบ</button>
+<button id="again">สุ่มชุดใหม่</button>
+</div>
+<div class="score" id="score"></div>
+</section>
+</main>
+<script>
+var V=[["Be","was/were","been"],["Become","became","become"],["Buy","bought","bought"],["Catch","caught","caught"],["Come","came","come"],["Do","did","done"],["Drink","drank","drunk"],["Eat","ate","eaten"],["Find","found","found"],["Forget","forgot","forgotten"],["Give","gave","given"],["Go","went","gone"],["Have","had","had"],["Know","knew","known"],["Leave","left","left"],["Make","made","made"],["Pay","paid","paid"],["Take","took","taken"],["Run","ran","run"],["Say","said","said"],["See","saw","seen"],["Sleep","slept","slept"],["Speak","spoke","spoken"],["Write","wrote","written"]];
+var hidden=false,cur=[];
+function $(i){return document.getElementById(i)}
+function drawList(){
+  var h="<tr><th>#</th><th>Base form</th><th>Past form</th><th>Past participle</th></tr>";
+  V.forEach(function(v,i){
+    var a=hidden?"<span class=mut>tap</span>":v[1],b=hidden?"<span class=mut>tap</span>":v[2];
+    h+="<tr><td>"+(i+1)+"</td><td><b>"+v[0]+"</b></td><td data-i='"+i+"' data-c='1'>"+a+"</td><td data-i='"+i+"' data-c='2'>"+b+"</td></tr>";
+  });
+  $("list").innerHTML=h;
+}
+$("list").onclick=function(e){
+  var t=e.target.closest("td[data-i]");
+  if(t){t.textContent=V[t.dataset.i][t.dataset.c]}
+};
+$("hideBtn").onclick=function(){
+  hidden=!hidden;
+  this.textContent=hidden?"แสดงคำตอบ":"ซ่อนคำตอบ";
+  drawList();
+};
+function newQuiz(){
+  cur=V.slice().sort(function(){return Math.random()-.5}).slice(0,10);
+  var h="<tr><th>No.</th><th>Base form</th><th>Past form</th><th>Past participle</th></tr>";
+  cur.forEach(function(v,i){
+    h+="<tr><td>"+(i+1)+"</td><td><b>"+v[0]+"</b></td>"+
+    "<td><input autocomplete=off autocapitalize=off spellcheck=false data-k='1'><div class=ans></div></td>"+
+    "<td><input autocomplete=off autocapitalize=off spellcheck=false data-k='2'><div class=ans></div></td></tr>";
+  });
+  $("qt").innerHTML=h;
+  $("score").textContent="";
+}
+function ok(inp,ans){
+  var u=inp.value.trim().toLowerCase();
+  return ans.toLowerCase().split("/").indexOf(u)>=0;
+}
+$("check").onclick=function(){
+  var ins=$("qt").querySelectorAll("input"),right=0,total=ins.length;
+  ins.forEach(function(inp,n){
+    var v=cur[Math.floor(n/2)],a=v[inp.dataset.k],g=ok(inp,a);
+    if(g)right++;
+    inp.className=g?"ok":"no";
+    inp.nextSibling.textContent=g?"":"เฉลย: "+a;
+  });
+  var pts=(right/total*5).toFixed(1);
+  $("score").textContent="ถูก "+right+"/"+total+" ช่อง ("+pts+"/5 คะแนน)";
+};
+$("again").onclick=newQuiz;
+function tab(q){
+  $("study").className=q?"hide":"";
+  $("quiz").className=q?"":"hide";
+  $("tStudy").className=q?"":"on";
+  $("tQuiz").className=q?"on":"";
+}
+$("tStudy").onclick=function(){tab(false)};
+$("tQuiz").onclick=function(){tab(true)};
+drawList();newQuiz();
+</script>
+</body>
+</html>
