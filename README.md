@@ -6,6 +6,8 @@
 
 [school_timetable503.html](https://nvkob1.github.io/websites/school_timetable503.html)
 
+[credential-generator.html](https://nvkob1.github.io/websites/credential-generator.html)
+
 [money-tracker.html](https://nvkob1.github.io/websites/money-tracker.html)
 
 [chess_game.html](https://nvkob1.github.io/websites/chess_game.html)
