@@ -1,5 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Dictation Drill</title>
+<meta name="claude:search" content="Vocabulary dictation practice page for English learners with Thai translations. Choose chapter 1 or 2, then practise by listening, translating, or writing every word and meaning from memory with no audio. Looks like a flashcard quiz.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -47,7 +48,15 @@ h2 { font-family: var(--font-display); font-size: 1.25rem; margin: 0; text-wrap:
 button { font: inherit; cursor: pointer; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 
-.tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; background: var(--line); padding: 4px; border-radius: 10px; }
+.chapters { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+.chap { border: 2px solid var(--line); background: var(--surface); color: var(--muted); padding: 10px; border-radius: 10px; font-weight: 700; }
+.chap[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+.frow { display: grid; grid-template-columns: 24px 1fr 1fr; gap: 8px; align-items: center; margin-bottom: 8px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.frow input[type="text"] { font-size: 1rem; padding: 10px; }
+.fitem { padding: 10px 12px; background: var(--bg); border-radius: 8px; display: flex; flex-direction: column; gap: 4px; border-left: 4px solid var(--line); }
+.fitem.ok { border-left-color: var(--good); }
+.fitem.no { border-left-color: var(--bad); }
+.tabs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; background: var(--line); padding: 4px; border-radius: 10px; }
 .tab { border: 0; background: transparent; color: var(--muted); padding: 10px 6px; border-radius: 7px; font-weight: 600; font-size: 0.95rem; line-height: 1.25; }
 .tab[aria-pressed="true"] { background: var(--surface); color: var(--fg); box-shadow: 0 1px 2px rgba(0,0,0,.15); }
 
@@ -101,29 +110,61 @@ input[disabled] { opacity: .75; }
 @media (prefers-reduced-motion: reduce) { .bar > i { transition: none; } }
 </style>
 
+<style>
+.home { gap: 14px; }
+.step { display: flex; align-items: center; gap: 10px; font-weight: 700; font-family: var(--font-display); font-size: 1.1rem; }
+.step .num { width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: var(--accent-fg); display: grid; place-items: center; font-size: .95rem; flex: none; }
+.chapters { gap: 10px; }
+.chap { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; padding: 12px 14px; min-height: 64px; }
+.chap .t { font-size: 1.1rem; color: var(--fg); }
+.chap small { font-weight: 500; font-size: .85rem; color: var(--muted); }
+.chap[aria-pressed="true"], .tab[aria-pressed="true"] { background: color-mix(in srgb, var(--accent) 12%, var(--surface)); }
+.tabs { grid-template-columns: 1fr; background: none; padding: 0; gap: 8px; }
+.tab { display: flex; align-items: center; gap: 12px; text-align: left; border: 2px solid var(--line); background: var(--surface); padding: 12px 14px; min-height: 60px; color: var(--fg); }
+.tab .ic { font-size: 1.5rem; line-height: 1; width: 32px; text-align: center; flex: none; }
+.tab .tx { display: flex; flex-direction: column; }
+.tab .tx small { color: var(--muted); font-weight: 500; font-size: .85rem; }
+.tab[aria-pressed="true"] { border-color: var(--accent); box-shadow: none; }
+.tab[aria-pressed="true"]::after { content: "✓"; margin-left: auto; color: var(--accent); font-weight: 700; }
+.btn { min-height: 48px; }
+.btn.small { min-height: 40px; }
+#startBtn { width: 100%; font-size: 1.1rem; min-height: 54px; }
+details.rules summary { cursor: pointer; color: var(--muted); font-size: .9rem; }
+details.rules p { margin: 8px 0 0; }
+</style>
 <div class="wrap">
   <header>
     <h1>Dictation Drill</h1>
-    <p class="sub">ซ้อมเขียนตามคำบอก 8 คำ: ฟังเสียงอังกฤษแล้วถอดคำ หรืออ่านคำแปลแล้วเขียนเป็นอังกฤษ</p>
+    <p class="sub">ฝึกศัพท์ภาษาอังกฤษ: เลือกบท เลือกวิธีฝึก แล้วกดเริ่ม</p>
   </header>
 
-  <div class="tabs" role="group" aria-label="โหมดการฝึก">
-    <button class="tab" data-mode="th2en" aria-pressed="false" type="button">ไทย → อังกฤษ<br><small>เห็นคำแปล เขียนอังกฤษ</small></button>
-    <button class="tab" data-mode="listen" aria-pressed="false" type="button">ฟัง → ถอด + แปล<br><small>ฟังเสียง เขียนอังกฤษและไทย</small></button>
-    <button class="tab" data-mode="mixed" aria-pressed="true" type="button">ผสม<br><small>สุ่มทั้งสองแบบ</small></button>
-  </div>
+  <section id="start" class="card home">
+    <div class="step"><span class="num">1</span>เลือกบท</div>
+    <div class="chapters" role="group" aria-label="เลือกบทเรียน">
+      <button class="chap" data-ch="1" aria-pressed="true" type="button"><span class="t">บทที่ 1</span><small id="prev1"></small></button>
+      <button class="chap" data-ch="2" aria-pressed="false" type="button"><span class="t">บทที่ 2</span><small id="prev2"></small></button>
+    </div>
 
-  <section id="start" class="card">
-    <h2>พร้อมเริ่มแล้ว</h2>
-    <p class="note">เลือกโหมดด้านบน แล้วกดเริ่ม คำจะถูกสุ่มลำดับทุกครั้ง การสะกดต้องตรงทุกตัวอักษร ส่วนคำนำหน้า to / a / an จะเขียนหรือไม่เขียนก็ได้</p>
-    <div class="row">
-      <button id="startBtn" class="btn" type="button">เริ่มทดสอบ</button>
-      <button id="testVoice" class="btn ghost speak" type="button">ลองเสียง</button>
+    <div class="step" style="margin-top:6px"><span class="num">2</span>เลือกวิธีฝึก</div>
+    <div class="tabs" role="group" aria-label="โหมดการฝึก">
+      <button class="tab" data-mode="th2en" aria-pressed="false" type="button"><span class="ic">🇹🇭</span><span class="tx"><strong>ไทย → อังกฤษ</strong><small>ดูคำแปล แล้วเขียนคำอังกฤษ</small></span></button>
+      <button class="tab" data-mode="listen" aria-pressed="false" type="button"><span class="ic">🔊</span><span class="tx"><strong>ฟัง → เขียน</strong><small>ฟังเสียง แล้วเขียนอังกฤษและคำแปล</small></span></button>
+      <button class="tab" data-mode="mixed" aria-pressed="true" type="button"><span class="ic">🔀</span><span class="tx"><strong>ผสม</strong><small>สุ่มทั้งสองแบบ</small></span></button>
+      <button class="tab" data-mode="free" aria-pressed="false" type="button"><span class="ic">✍️</span><span class="tx"><strong>เขียนเอง ไม่มีเสียง</strong><small>เขียนศัพท์และคำแปลทั้งบทจากความจำ</small></span></button>
+    </div>
+
+    <button id="startBtn" class="btn" type="button">เริ่มฝึก</button>
+    <div class="row" style="justify-content:center">
+      <button id="testVoice" class="btn ghost small speak" type="button">ลองเสียง</button>
     </div>
     <p id="voiceNote" class="note" hidden>เบราว์เซอร์นี้ไม่มีเสียงอ่านภาษาอังกฤษ โหมดฟังอาจใช้ไม่ได้ ให้ใช้โหมดไทย → อังกฤษแทน</p>
+    <details class="rules"><summary>กติกาการตรวจ</summary>
+      <p class="note">สะกดต้องตรงทุกตัวอักษร ส่วน to / a / an ข้างหน้าจะเขียนหรือไม่เขียนก็ได้ คำจะถูกสุ่มลำดับทุกครั้ง โหมดเขียนเองไม่มีเสียงและไม่มีโจทย์ ให้เขียนทั้งบทจากความจำ</p>
+    </details>
   </section>
 
   <section id="quiz" class="card" hidden>
+    <div><button class="btn ghost small" data-home type="button">← กลับหน้าแรก</button></div>
     <div class="meta"><span id="qCount">1 / 8</span><span id="qScore">ถูก 0</span></div>
     <div class="bar" aria-hidden="true"><i id="qBar"></i></div>
     <div id="qBody"></div>
@@ -142,6 +183,20 @@ input[disabled] { opacity: .75; }
     <div id="feedback" aria-live="polite"></div>
   </section>
 
+  <section id="free" class="card" hidden>
+    <h2>เขียนเอง ไม่มีเสียง</h2>
+    <p class="note">เขียนคำศัพท์ทั้งหมดของบทนี้พร้อมคำแปลภาษาไทยจากความจำ ลำดับไหนก็ได้ เว้นแถวที่นึกไม่ออกไว้ได้</p>
+    <form id="freeForm" autocomplete="off">
+      <div id="freeRows"></div>
+      <div class="row">
+        <button id="freeCheck" class="btn" type="submit">ตรวจคำตอบ</button>
+        <button id="freeReset" class="btn ghost" type="button">เริ่มใหม่</button>
+        <button class="btn ghost" data-home type="button">กลับหน้าแรก</button>
+      </div>
+    </form>
+    <div id="freeResult" aria-live="polite"></div>
+  </section>
+
   <section id="summary" class="card" hidden>
     <h2>ผลการทดสอบ</h2>
     <p class="big" id="sumScore">0 / 8</p>
@@ -149,11 +204,12 @@ input[disabled] { opacity: .75; }
     <div class="row">
       <button id="retryMiss" class="btn" type="button">ฝึกเฉพาะคำที่พลาด</button>
       <button id="again" class="btn ghost" type="button">เริ่มใหม่ทั้งหมด</button>
+      <button class="btn ghost" data-home type="button">กลับหน้าแรก</button>
     </div>
   </section>
 
-  <section class="card">
-    <h2>คำศัพท์ทั้งหมด</h2>
+  <section class="card" id="listCard">
+    <h2 id="listTitle">คำศัพท์ทั้งหมด</h2>
     <ul class="words" id="wordList"></ul>
     <p class="note">กดปุ่มลำโพงเพื่อฟังออกเสียงแต่ละคำ ซ้อมฟังก่อนสอบได้</p>
   </section>
@@ -161,17 +217,30 @@ input[disabled] { opacity: .75; }
 
 <script>
 (function () {
-  var WORDS = [
-    { en: "to worship", th: ["สักการะบูชา", "ศรัทธา"], pos: "กริยา" },
-    { en: "stray", th: ["เร่ร่อน", "เรร่อน", "หลง"], show: "เร่ร่อน, หลง", pos: "คุณศัพท์" },
-    { en: "holy", th: ["ศักดิ์สิทธิ์", "ศรัทธา"], show: "ศักดิ์สิทธิ์, ศรัทธา", pos: "คุณศัพท์" },
-    { en: "to please", th: ["ทำให้พอใจ"], pos: "กริยา" },
-    { en: "mud", th: ["โคลน"], pos: "คำนาม" },
-    { en: "a trail", th: ["ทาง", "รอยเท้า"], pos: "คำนาม" },
-    { en: "an icon", th: ["รูปปั้น", "ไอคอน"], show: "รูปปั้น", pos: "คำนาม" },
-    { en: "prosperity", th: ["เจริญรุ่งเรือง"], pos: "คำนาม" }
-  ];
-  WORDS.forEach(function (w) { w.show = w.show || w.th.join(", "); });
+  var CHAPTERS = {
+    1: [
+      { en: "to worship", th: ["สักการะบูชา", "ศรัทธา"], pos: "กริยา" },
+      { en: "stray", th: ["เร่ร่อน", "เรร่อน", "หลง"], show: "เร่ร่อน, หลง", pos: "คุณศัพท์" },
+      { en: "holy", th: ["ศักดิ์สิทธิ์", "ศรัทธา"], show: "ศักดิ์สิทธิ์, ศรัทธา", pos: "คุณศัพท์" },
+      { en: "to please", th: ["ทำให้พอใจ"], pos: "กริยา" },
+      { en: "mud", th: ["โคลน"], pos: "คำนาม" },
+      { en: "a trail", th: ["ทาง", "รอยเท้า"], pos: "คำนาม" },
+      { en: "an icon", th: ["รูปปั้น", "ไอคอน"], show: "รูปปั้น", pos: "คำนาม" },
+      { en: "prosperity", th: ["เจริญรุ่งเรือง"], pos: "คำนาม" }
+    ],
+    2: [
+      { en: "godparents", th: ["พ่อ/แม่ทูนหัว", "พ่อแม่ทูนหัว", "พ่อทูนหัว", "แม่ทูนหัว"], show: "พ่อ/แม่ทูนหัว", pos: "คำนาม" },
+      { en: "guests", th: ["แขก"], pos: "คำนาม" },
+      { en: "to afford", th: ["จ่ายได้"], pos: "กริยา" },
+      { en: "a bouquet", th: ["ช่อดอกไม้"], pos: "คำนาม" },
+      { en: "blessings", th: ["อวยพร/ให้พร", "อวยพร", "ให้พร"], show: "อวยพร/ให้พร", pos: "คำนาม" },
+      { en: "proud of", th: ["ภูมิใจใน"], show: "ภูมิใจใน...", pos: "คุณศัพท์" },
+      { en: "grown-up", th: ["เติบโต"], pos: "คุณศัพท์" },
+      { en: "to pose", th: ["โพสต์ท่า", "โพสท์ท่า", "โพสท่า"], show: "โพสต์ท่า", pos: "กริยา" }
+    ]
+  };
+  var chapter = 1, WORDS = CHAPTERS[1];
+  [1, 2].forEach(function (c) { CHAPTERS[c].forEach(function (w) { w.show = w.show || w.th.join(", "); }); });
 
   var $ = function (id) { return document.getElementById(id); };
   var mode = "mixed", queue = [], idx = 0, score = 0, results = [], answered = false;
@@ -197,7 +266,7 @@ input[disabled] { opacity: .75; }
   if (!synth) $("voiceNote").hidden = false;
   var SPK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';
   $("testVoice").innerHTML = SPK + "<span>ลองเสียง</span>";
-  $("testVoice").addEventListener("click", function () { speak("worship"); });
+  $("testVoice").addEventListener("click", function () { speak(WORDS[0].en); });
 
   /* ---------- helpers ---------- */
   function shuffle(a) {
@@ -205,8 +274,8 @@ input[disabled] { opacity: .75; }
     for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
     return a;
   }
-  function normEn(s) { return s.toLowerCase().replace(/\s+/g, " ").trim().replace(/^(to|a|an|the) /, ""); }
-  function normTh(s) { return s.replace(/\s+/g, ""); }
+  function normEn(s) { return s.toLowerCase().replace(/-/g, " ").replace(/\s+/g, " ").trim().replace(/^(to|a|an|the) /, ""); }
+  function normTh(s) { return s.replace(/[\s.…]+/g, ""); }
   function checkTh(input, item) {
     var acc = item.th.map(normTh);
     var whole = normTh(input);
@@ -235,16 +304,31 @@ input[disabled] { opacity: .75; }
     return box;
   }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
-  function show(id) { ["start", "quiz", "summary"].forEach(function (s) { $(s).hidden = s !== id; }); }
+  function show(id) { ["start", "quiz", "free", "summary"].forEach(function (s) { $(s).hidden = s !== id; });
+    $("listCard").hidden = id !== "start"; window.scrollTo(0, 0); }
 
   /* ---------- word list ---------- */
   var list = $("wordList");
-  WORDS.forEach(function (w) {
-    var li = el("li"); var left = el("div");
-    left.appendChild(el("div", "en", w.en)); left.appendChild(el("div", "th", w.show));
-    var b = el("button", "btn ghost small speak"); b.type = "button"; b.setAttribute("aria-label", "ฟังเสียง " + w.en);
-    b.innerHTML = SPK; b.addEventListener("click", function () { speak(w.en); });
-    li.appendChild(left); li.appendChild(b); list.appendChild(li);
+  function renderList() {
+    list.textContent = "";
+    $("listTitle").textContent = "คำศัพท์บทที่ " + chapter + " (" + WORDS.length + " คำ)";
+    WORDS.forEach(function (w) {
+      var li = el("li"); var left = el("div");
+      left.appendChild(el("div", "en", w.en)); left.appendChild(el("div", "th", w.show));
+      var b = el("button", "btn ghost small speak"); b.type = "button"; b.setAttribute("aria-label", "ฟังเสียง " + w.en);
+      b.innerHTML = SPK; b.addEventListener("click", function () { speak(w.en); });
+      li.appendChild(left); li.appendChild(b); list.appendChild(li);
+    });
+  }
+  renderList();
+
+  Array.prototype.forEach.call(document.querySelectorAll(".chap"), function (c) {
+    c.addEventListener("click", function () {
+      chapter = +c.getAttribute("data-ch"); WORDS = CHAPTERS[chapter];
+      Array.prototype.forEach.call(document.querySelectorAll(".chap"), function (x) { x.setAttribute("aria-pressed", x === c ? "true" : "false"); });
+      if (synth) synth.cancel();
+      renderList(); updateStart();
+    });
   });
 
   /* ---------- modes ---------- */
@@ -252,10 +336,12 @@ input[disabled] { opacity: .75; }
     t.addEventListener("click", function () {
       mode = t.getAttribute("data-mode");
       Array.prototype.forEach.call(document.querySelectorAll(".tab"), function (x) { x.setAttribute("aria-pressed", x === t ? "true" : "false"); });
+      updateStart();
     });
   });
 
   function begin(items) {
+    if (mode === "free") { beginFree(); return; }
     queue = shuffle(items).map(function (w) {
       var type = mode === "mixed" ? (Math.random() < 0.5 ? "th2en" : "listen") : mode;
       if (type === "listen" && !synth) type = "th2en";
@@ -357,6 +443,96 @@ input[disabled] { opacity: .75; }
       body.appendChild(ul);
     }
   }
+
+
+  /* ---------- free-recall mode (no audio) ---------- */
+  function beginFree() {
+    if (synth) synth.cancel();
+    show("free");
+    var rows = $("freeRows"); rows.textContent = ""; $("freeResult").textContent = "";
+    $("freeCheck").hidden = false;
+    for (var i = 0; i < WORDS.length; i++) {
+      var r = el("div", "frow"); r.appendChild(el("span", null, String(i + 1)));
+      var en = el("input"); en.type = "text"; en.className = "fen"; en.setAttribute("aria-label", "ศัพท์ข้อ " + (i + 1)); en.placeholder = "English"; en.lang = "en";
+      var th = el("input"); th.type = "text"; th.className = "fth"; th.setAttribute("aria-label", "คำแปลข้อ " + (i + 1)); th.placeholder = "คำแปล"; th.lang = "th";
+      [en, th].forEach(function (x) { x.setAttribute("autocapitalize", "off"); x.setAttribute("autocorrect", "off"); x.spellcheck = false; });
+      r.appendChild(en); r.appendChild(th); rows.appendChild(r);
+    }
+    rows.querySelector(".fen").focus();
+  }
+  $("freeReset").addEventListener("click", beginFree);
+  $("freeForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var inputs = document.querySelectorAll("#freeRows input");
+    if (inputs[0].disabled) return;
+    var entries = [], used = {};
+    Array.prototype.forEach.call(document.querySelectorAll(".frow"), function (r) {
+      var en = r.querySelector(".fen").value.trim(), th = r.querySelector(".fth").value.trim();
+      if (en || th) entries.push({ en: en, th: th, m: null, exact: false });
+    });
+    if (!entries.length) { inputs[0].focus(); return; }
+    entries.forEach(function (e) {
+      var n = normEn(e.en); if (!n) return;
+      for (var i = 0; i < WORDS.length; i++) if (!used[i] && normEn(WORDS[i].en) === n) { used[i] = 1; e.m = i; e.exact = true; break; }
+    });
+    entries.forEach(function (e) {
+      var n = normEn(e.en); if (e.m !== null || !n) return;
+      var best = -1, bs = 0;
+      WORDS.forEach(function (w, i) {
+        if (used[i]) return;
+        var c = normEn(w.en), bad = lcsMask(n, c);
+        var common = bad.filter(function (x) { return !x; }).length;
+        var sc = common / Math.max(n.length, c.length);
+        if (sc > bs) { bs = sc; best = i; }
+      });
+      if (best > -1 && bs >= 0.6) { used[best] = 1; e.m = best; }
+    });
+    entries.forEach(function (e) {
+      if (e.m !== null || e.en || !e.th) return;
+      for (var i = 0; i < WORDS.length; i++) if (!used[i] && checkTh(e.th, WORDS[i])) { used[i] = 1; e.m = i; break; }
+    });
+    var good = 0, out = $("freeResult"); out.textContent = "";
+    var list = el("div"); list.style.cssText = "display:flex;flex-direction:column;gap:8px";
+    entries.forEach(function (e) {
+      var w = e.m !== null ? WORDS[e.m] : null;
+      var thOk = w ? checkTh(e.th, w) : false;
+      var ok = !!(w && e.exact && thOk); if (ok) good++;
+      var it = el("div", "fitem " + (ok ? "ok" : "no"));
+      if (ok) { it.appendChild(el("strong", null, "ถูกต้อง")); it.appendChild(el("div", "ans", w.en + "  =  " + w.show)); }
+      else if (!w) {
+        it.appendChild(el("strong", null, "ไม่พบคำนี้ในบทที่ " + chapter));
+        it.appendChild(el("div", "typed", (e.en || "(ว่าง)") + (e.th ? "  /  " + e.th : "")));
+      } else {
+        it.appendChild(el("strong", null, e.exact ? "คำแปลยังไม่ตรง" : "สะกดยังไม่ถูก"));
+        if (!e.exact) it.appendChild(typedNode(e.en || "(ว่าง)", w.en));
+        if (!thOk) it.appendChild(el("div", "typed", "คำแปลที่เขียน: " + (e.th || "(ว่าง)")));
+        it.appendChild(el("div", "ans", "เฉลย: " + w.en + "  =  " + w.show));
+      }
+      list.appendChild(it);
+    });
+    var left = WORDS.filter(function (w, i) { return !used[i]; });
+    if (left.length) {
+      var ms = el("div", "fitem no"); ms.appendChild(el("strong", null, "ยังไม่ได้เขียน (" + left.length + " คำ)"));
+      left.forEach(function (w) { ms.appendChild(el("div", "ans", w.en + "  =  " + w.show)); });
+      list.appendChild(ms);
+    }
+    out.appendChild(el("p", "big", good + " / " + WORDS.length));
+    out.appendChild(list);
+    Array.prototype.forEach.call(inputs, function (x) { x.disabled = true; });
+    $("freeCheck").hidden = true;
+    out.scrollIntoView({ block: "nearest" });
+  });
+
+  var MODE_NAMES = { th2en: "ไทย → อังกฤษ", listen: "ฟัง → เขียน", mixed: "ผสม", free: "เขียนเอง" };
+  function updateStart() {
+    $("startBtn").textContent = (mode === "free" ? "เริ่มเขียน" : "เริ่มฝึก") + " · บทที่ " + chapter + " · " + MODE_NAMES[mode];
+    $("testVoice").hidden = !((mode === "listen" || mode === "mixed") && synth);
+  }
+  [1, 2].forEach(function (c) { $("prev" + c).textContent = CHAPTERS[c].slice(0, 3).map(function (w) { return w.en; }).join(", ") + "…"; });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-home]"), function (b) {
+    b.addEventListener("click", function () { if (synth) synth.cancel(); show("start"); });
+  });
+  updateStart();
 
   $("startBtn").addEventListener("click", function () { begin(WORDS); });
   $("again").addEventListener("click", function () { begin(WORDS); });
