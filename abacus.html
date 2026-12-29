@@ -2,130 +2,105 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
+<title>ลูกคิด</title>
+<meta name="claude:search" content="ลูกคิดจำลองสำหรับมือถือ แตะหรือปัดเม็ดลูกคิดเพื่อเลื่อน เลือกได้ทั้งแบบญี่ปุ่น แบบจีน และแบบญี่ปุ่นโบราณ เป็น virtual abacus หรือ soroban และ suanpan บนกรอบสีไม้">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>ลูกคิดจำลอง</title>
-<meta name="claude:search" content="ลูกคิดจำลองบนหน้าจอ แตะหรือปัดเม็ดเพื่อบวกลบเลข เลือกได้ระหว่างลูกคิดญี่ปุ่น (โซโรบัง) และลูกคิดจีน แสดงค่าตัวเลขทันที ใช้บนโทรศัพท์ได้ An abacus simulator.">
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Anuphan:wght@400;600&display=swap');
-:root{--bg:#e7eee9;--ink:#17322a;--wood:#5b2a22;--slot:#f7f1df;--rod:#a8905c;--bead:#1f6f54;--on:#d5432f;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);color-scheme:light}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#10201b;--ink:#e4efe9;--wood:#70382c;--slot:#1d2c27;--rod:#8d7a50;--bead:#4ba784;--on:#f06a52;color-scheme:dark}}
-:root[data-theme=dark]{--bg:#10201b;--ink:#e4efe9;--wood:#70382c;--slot:#1d2c27;--rod:#8d7a50;--bead:#4ba784;--on:#f06a52;color-scheme:dark}
-*{box-sizing:border-box;margin:0}
-body{background:var(--bg);color:var(--ink);font:16px Anuphan,system-ui,sans-serif;padding:16px 8px;text-align:center;-webkit-tap-highlight-color:transparent;--h:clamp(24px,min(9vw,6dvh),48px)}
-h1{font-size:1.1rem;font-weight:600}
-#val{font-size:2.6rem;font-weight:600;font-variant-numeric:tabular-nums;margin:8px 0;overflow-wrap:anywhere}
-#frame{display:flex;max-width:640px;margin:auto;background:var(--slot);border:10px solid var(--wood);border-radius:10px;touch-action:none;user-select:none;-webkit-user-select:none}
-.col{flex:1;min-width:0}
-.deck{position:relative}
-.deck::before{content:"";position:absolute;left:calc(50% - 2px);width:4px;top:0;bottom:0;background:var(--rod)}
-.beam{height:14px;background:var(--wood);position:relative}
-.beam.dot::after{content:"";position:absolute;left:calc(50% - 3px);top:4px;width:6px;height:6px;border-radius:50%;background:#fff}
-.bead{position:absolute;left:4%;width:92%;height:var(--h);border:0;padding:1px 0;background:none;cursor:pointer;transition:top .12s}
-.bead i{display:block;height:100%;background:var(--bead);clip-path:polygon(28% 0,72% 0,100% 40%,100% 60%,72% 100%,28% 100%,0 60%,0 40%);box-shadow:inset 0 -6px 8px #0004,inset 0 6px 8px #fff4}
-.bead.on i{background:var(--on)}
-.bead:focus-visible{outline:2px solid var(--ink)}
-.digit{border-top:3px solid var(--wood);font-weight:600;padding:4px 0;font-variant-numeric:tabular-nums}
-nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px 0 8px}
-nav button{font:inherit;font-weight:600;padding:10px 18px;border-radius:8px;border:2px solid var(--wood);background:none;color:var(--ink)}
-nav button[aria-pressed=true]{background:var(--wood);color:#fff}
-p{font-size:.9rem}
-@media(prefers-reduced-motion:reduce){.bead{transition:none}}
+:root{--bg:#e4e9e4;--ink:#1d2a24;--wood:#4a2618;--inner:#f1e6cc;--rod:#a98a4e;--bead:#8f3d1f;--hi:#c96a38;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141c18;--ink:#e8eee9;--inner:#2a241b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#141c18;--ink:#e8eee9;--inner:#2a241b;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:12px;overflow:hidden}
+select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:2px solid var(--wood);border-radius:8px;padding:8px 12px}
+#stage{flex:1;width:100%;min-height:0;display:flex;align-items:center;justify-content:center}
+#frame{background:var(--wood);border-radius:12px;padding:10px;box-shadow:0 8px 20px #0004}
+#board{position:relative;background:var(--inner);touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}
+.rod{position:absolute;top:0;bottom:0;width:4px;background:var(--rod)}
+#beam{position:absolute;left:0;right:0;background:var(--wood)}
+.bead{position:absolute;left:0;top:0;border:0;cursor:pointer;background:linear-gradient(var(--hi),var(--bead) 55%,#4f1e0e);clip-path:polygon(28% 0,72% 0,100% 44%,100% 56%,72% 100%,28% 100%,0 56%,0 44%);transition:transform .12s ease-out}
+.bead:focus-visible{filter:brightness(1.5)}
+@media (prefers-reduced-motion:reduce){.bead{transition:none}}
 </style>
 </head>
 <body>
-<h1>ลูกคิดจำลอง</h1>
-<output id="val">0</output>
-<div id="frame"></div>
-<nav>
-<button id="jp" aria-pressed="true">ญี่ปุ่น 1/4</button>
-<button id="cn" aria-pressed="false">จีน 2/5</button>
-<button id="clear">ล้างกระดาน</button>
-</nav>
-<p>แตะหรือปัดเม็ดเข้าหาคานกลางเพื่อนับ หลักขวาสุดคือหลักหน่วย<br>เม็ดบนมีค่า 5 เม็ดล่างมีค่า 1</p>
+<select id="type" aria-label="ชนิดลูกคิด">
+<option value="1,4">ลูกคิดญี่ปุ่น (บน 1 ล่าง 4)</option>
+<option value="2,5">ลูกคิดจีน (บน 2 ล่าง 5)</option>
+<option value="1,5">ลูกคิดญี่ปุ่นโบราณ (บน 1 ล่าง 5)</option>
+</select>
+<div id="stage"><div id="frame"><div id="board"></div></div></div>
 <script>
-const N = innerWidth < 600 ? 9 : 13;
-const frame = document.getElementById('frame');
-let U = 1, L = 4, rods = [];
+const board=document.getElementById('board'),stage=document.getElementById('stage'),sel=document.getElementById('type');
+let U,L,state,beads=[],h,rw,drag=null;
+
+function reset(){state=Array.from({length:13},()=>({u:0,l:0}));draw()}
 
 function build(){
-  frame.innerHTML = '';
-  rods = [];
-  for (let c = 0; c < N; c++){
-    const col = document.createElement('div');
-    col.className = 'col';
-    col.innerHTML = '<div class="deck"></div><div class="beam"></div><div class="deck"></div><div class="digit">0</div>';
-    const [up, beam, low] = col.children;
-    if ((N - 1 - c) % 3 === 0) beam.classList.add('dot');
-    up.style.height = `calc(var(--h) * ${U + 1})`;
-    low.style.height = `calc(var(--h) * ${L + 1})`;
-    const rod = {u: 0, l: 0, ub: [], lb: [], digit: col.lastChild};
-    for (const [deck, list, n, isUp] of [[up, rod.ub, U, true], [low, rod.lb, L, false]]){
-      for (let i = 0; i < n; i++){
-        const b = document.createElement('button');
-        b.className = 'bead';
-        b.innerHTML = '<i></i>';
-        b.setAttribute('aria-label', `หลักที่ ${N - c} เม็ด${isUp ? 'บน' : 'ล่าง'} ${i + 1}`);
-        let startY = null;
-        b.onpointerdown = e => { startY = e.clientY; b.setPointerCapture(e.pointerId); };
-        b.onpointerup = e => {
-          if (startY === null) return;
-          move(rod, isUp, i, e.clientY - startY);
-          startY = null;
-        };
-        b.onpointercancel = () => startY = null;
-        b.onclick = e => { if (e.detail === 0) move(rod, isUp, i, 0); };
-        deck.append(b);
-        list.push(b);
-      }
-    }
-    rods.push(rod);
-    frame.append(col);
+  [U,L]=sel.value.split(',').map(Number);
+  const W=stage.clientWidth-20,H=stage.clientHeight-20;
+  const n=Math.max(7,Math.min(13,Math.floor(W/48)));
+  rw=Math.min(W/n,70);
+  const units=U+L+2.8;
+  h=Math.min(H/units,rw*.68);
+  board.innerHTML='';beads=[];
+  board.style.width=rw*n+'px';board.style.height=h*units+'px';
+  for(let r=0;r<n;r++){
+    const rod=document.createElement('div');rod.className='rod';rod.style.left=rw*(r+.5)-2+'px';board.append(rod);
+  }
+  const beam=document.createElement('div');beam.id='beam';
+  beam.style.top=(U+1.2)*h+'px';beam.style.height=.4*h+'px';
+  beam.onclick=reset;board.append(beam);
+  for(let r=0;r<n;r++)for(const up of[true,false])for(let i=0;i<(up?U:L);i++){
+    const b=document.createElement('button');b.className='bead';
+    b.setAttribute('aria-label','เม็ดลูกคิด');
+    b.style.width=rw*.92+'px';b.style.height=h*.96+'px';
+    b.dataset.k=beads.length;
+    beads.push({el:b,r,up,i});board.append(b);
   }
   draw();
 }
 
-function move(r, isUp, i, dy){
-  const swipe = Math.abs(dy) > 10;
-  const active = isUp ? i >= U - r.u : i < r.l;
-  const on = swipe ? (isUp ? dy > 0 : dy < 0) : !active;
-  if (isUp) r.u = on ? Math.max(r.u, U - i) : Math.min(r.u, U - 1 - i);
-  else r.l = on ? Math.max(r.l, i + 1) : Math.min(r.l, i);
-  draw();
-}
+function isOn(d){return d.up?d.i>=U-state[d.r].u:d.i<state[d.r].l}
 
 function draw(){
-  let total = 0n;
-  for (const r of rods){
-    r.ub.forEach((b, i) => {
-      const on = i >= U - r.u;
-      b.style.top = `calc(var(--h) * ${on ? i + 1 : i})`;
-      b.classList.toggle('on', on);
-      b.setAttribute('aria-pressed', on);
-    });
-    r.lb.forEach((b, i) => {
-      const on = i < r.l;
-      b.style.top = `calc(var(--h) * ${on ? i : i + 1})`;
-      b.classList.toggle('on', on);
-      b.setAttribute('aria-pressed', on);
-    });
-    const v = r.u * 5 + r.l;
-    r.digit.textContent = v;
-    total = total * 10n + BigInt(v);
+  for(const d of beads){
+    const on=isOn(d);
+    const y=d.up?(d.i+(on?1.2:0))*h:(U+1.6+d.i+(on?0:1.2))*h;
+    d.el.style.transform=`translate(${d.r*rw+rw*.04}px,${y+h*.02}px)`;
+    d.el.setAttribute('aria-pressed',on);
   }
-  document.getElementById('val').textContent = total.toLocaleString('en-US');
 }
 
-function mode(chinese){
-  U = chinese ? 2 : 1;
-  L = chinese ? 5 : 4;
-  document.getElementById('cn').setAttribute('aria-pressed', chinese);
-  document.getElementById('jp').setAttribute('aria-pressed', !chinese);
-  build();
+function move(d,on){
+  const s=state[d.r];
+  if(d.up)s.u=on?Math.max(s.u,U-d.i):Math.min(s.u,U-d.i-1);
+  else s.l=on?Math.max(s.l,d.i+1):Math.min(s.l,d.i);
+  draw();
 }
-document.getElementById('jp').onclick = () => mode(false);
-document.getElementById('cn').onclick = () => mode(true);
-document.getElementById('clear').onclick = () => { rods.forEach(r => r.u = r.l = 0); draw(); };
-build();
+
+board.addEventListener('pointerdown',e=>{
+  const d=beads[e.target.dataset.k];
+  if(d)drag={d,y:e.clientY,done:false};
+});
+addEventListener('pointermove',e=>{
+  if(!drag)return;
+  const dy=e.clientY-drag.y;
+  if(Math.abs(dy)>8){move(drag.d,drag.d.up?dy>0:dy<0);drag.done=true;drag.y=e.clientY}
+});
+addEventListener('pointerup',()=>{
+  if(drag&&!drag.done)move(drag.d,!isOn(drag.d));
+  drag=null;
+});
+addEventListener('pointercancel',()=>drag=null);
+board.addEventListener('click',e=>{
+  const d=beads[e.target.dataset.k];
+  if(d&&e.detail===0)move(d,!isOn(d));
+});
+
+sel.onchange=()=>{state=Array.from({length:13},()=>({u:0,l:0}));build()};
+state=Array.from({length:13},()=>({u:0,l:0}));
+new ResizeObserver(build).observe(stage);
 </script>
 </body>
 </html>
