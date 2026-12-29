@@ -10,6 +10,8 @@
 
 [money-tracker.html](https://nvkob1.github.io/websites/money-tracker.html)
 
+[abacus.html](https://nvkob1.github.io/websites/abacus.html)
+
 [chess_game.html](https://nvkob1.github.io/websites/chess_game.html)
 
 [Dictation_Drill.html](https://nvkob1.github.io/websites/Dictation_Drill.html)
