@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ลูกคิดจำลอง</title>
+<meta name="claude:search" content="ลูกคิดจำลองบนหน้าจอ แตะหรือปัดเม็ดเพื่อบวกลบเลข เลือกได้ระหว่างลูกคิดญี่ปุ่น (โซโรบัง) และลูกคิดจีน แสดงค่าตัวเลขทันที ใช้บนโทรศัพท์ได้ An abacus simulator.">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Anuphan:wght@400;600&display=swap');
+:root{--bg:#e7eee9;--ink:#17322a;--wood:#5b2a22;--slot:#f7f1df;--rod:#a8905c;--bead:#1f6f54;--on:#d5432f;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#10201b;--ink:#e4efe9;--wood:#70382c;--slot:#1d2c27;--rod:#8d7a50;--bead:#4ba784;--on:#f06a52;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#10201b;--ink:#e4efe9;--wood:#70382c;--slot:#1d2c27;--rod:#8d7a50;--bead:#4ba784;--on:#f06a52;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px Anuphan,system-ui,sans-serif;padding:16px 8px;text-align:center;-webkit-tap-highlight-color:transparent;--h:clamp(24px,min(9vw,6dvh),48px)}
+h1{font-size:1.1rem;font-weight:600}
+#val{font-size:2.6rem;font-weight:600;font-variant-numeric:tabular-nums;margin:8px 0;overflow-wrap:anywhere}
+#frame{display:flex;max-width:640px;margin:auto;background:var(--slot);border:10px solid var(--wood);border-radius:10px;touch-action:none;user-select:none;-webkit-user-select:none}
+.col{flex:1;min-width:0}
+.deck{position:relative}
+.deck::before{content:"";position:absolute;left:calc(50% - 2px);width:4px;top:0;bottom:0;background:var(--rod)}
+.beam{height:14px;background:var(--wood);position:relative}
+.beam.dot::after{content:"";position:absolute;left:calc(50% - 3px);top:4px;width:6px;height:6px;border-radius:50%;background:#fff}
+.bead{position:absolute;left:4%;width:92%;height:var(--h);border:0;padding:1px 0;background:none;cursor:pointer;transition:top .12s}
+.bead i{display:block;height:100%;background:var(--bead);clip-path:polygon(28% 0,72% 0,100% 40%,100% 60%,72% 100%,28% 100%,0 60%,0 40%);box-shadow:inset 0 -6px 8px #0004,inset 0 6px 8px #fff4}
+.bead.on i{background:var(--on)}
+.bead:focus-visible{outline:2px solid var(--ink)}
+.digit{border-top:3px solid var(--wood);font-weight:600;padding:4px 0;font-variant-numeric:tabular-nums}
+nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px 0 8px}
+nav button{font:inherit;font-weight:600;padding:10px 18px;border-radius:8px;border:2px solid var(--wood);background:none;color:var(--ink)}
+nav button[aria-pressed=true]{background:var(--wood);color:#fff}
+p{font-size:.9rem}
+@media(prefers-reduced-motion:reduce){.bead{transition:none}}
+</style>
+</head>
+<body>
+<h1>ลูกคิดจำลอง</h1>
+<output id="val">0</output>
+<div id="frame"></div>
+<nav>
+<button id="jp" aria-pressed="true">ญี่ปุ่น 1/4</button>
+<button id="cn" aria-pressed="false">จีน 2/5</button>
+<button id="clear">ล้างกระดาน</button>
+</nav>
+<p>แตะหรือปัดเม็ดเข้าหาคานกลางเพื่อนับ หลักขวาสุดคือหลักหน่วย<br>เม็ดบนมีค่า 5 เม็ดล่างมีค่า 1</p>
+<script>
+const N = innerWidth < 600 ? 9 : 13;
+const frame = document.getElementById('frame');
+let U = 1, L = 4, rods = [];
+
+function build(){
+  frame.innerHTML = '';
+  rods = [];
+  for (let c = 0; c < N; c++){
+    const col = document.createElement('div');
+    col.className = 'col';
+    col.innerHTML = '<div class="deck"></div><div class="beam"></div><div class="deck"></div><div class="digit">0</div>';
+    const [up, beam, low] = col.children;
+    if ((N - 1 - c) % 3 === 0) beam.classList.add('dot');
+    up.style.height = `calc(var(--h) * ${U + 1})`;
+    low.style.height = `calc(var(--h) * ${L + 1})`;
+    const rod = {u: 0, l: 0, ub: [], lb: [], digit: col.lastChild};
+    for (const [deck, list, n, isUp] of [[up, rod.ub, U, true], [low, rod.lb, L, false]]){
+      for (let i = 0; i < n; i++){
+        const b = document.createElement('button');
+        b.className = 'bead';
+        b.innerHTML = '<i></i>';
+        b.setAttribute('aria-label', `หลักที่ ${N - c} เม็ด${isUp ? 'บน' : 'ล่าง'} ${i + 1}`);
+        let startY = null;
+        b.onpointerdown = e => { startY = e.clientY; b.setPointerCapture(e.pointerId); };
+        b.onpointerup = e => {
+          if (startY === null) return;
+          move(rod, isUp, i, e.clientY - startY);
+          startY = null;
+        };
+        b.onpointercancel = () => startY = null;
+        b.onclick = e => { if (e.detail === 0) move(rod, isUp, i, 0); };
+        deck.append(b);
+        list.push(b);
+      }
+    }
+    rods.push(rod);
+    frame.append(col);
+  }
+  draw();
+}
+
+function move(r, isUp, i, dy){
+  const swipe = Math.abs(dy) > 10;
+  const active = isUp ? i >= U - r.u : i < r.l;
+  const on = swipe ? (isUp ? dy > 0 : dy < 0) : !active;
+  if (isUp) r.u = on ? Math.max(r.u, U - i) : Math.min(r.u, U - 1 - i);
+  else r.l = on ? Math.max(r.l, i + 1) : Math.min(r.l, i);
+  draw();
+}
+
+function draw(){
+  let total = 0n;
+  for (const r of rods){
+    r.ub.forEach((b, i) => {
+      const on = i >= U - r.u;
+      b.style.top = `calc(var(--h) * ${on ? i + 1 : i})`;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on);
+    });
+    r.lb.forEach((b, i) => {
+      const on = i < r.l;
+      b.style.top = `calc(var(--h) * ${on ? i : i + 1})`;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on);
+    });
+    const v = r.u * 5 + r.l;
+    r.digit.textContent = v;
+    total = total * 10n + BigInt(v);
+  }
+  document.getElementById('val').textContent = total.toLocaleString('en-US');
+}
+
+function mode(chinese){
+  U = chinese ? 2 : 1;
+  L = chinese ? 5 : 4;
+  document.getElementById('cn').setAttribute('aria-pressed', chinese);
+  document.getElementById('jp').setAttribute('aria-pressed', !chinese);
+  build();
+}
+document.getElementById('jp').onclick = () => mode(false);
+document.getElementById('cn').onclick = () => mode(true);
+document.getElementById('clear').onclick = () => { rods.forEach(r => r.u = r.l = 0); draw(); };
+build();
+</script>
+</body>
+</html>
